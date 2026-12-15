@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private visitor inquiry submitted via the portfolio contact form without requiring visitor login or password, readable only by verified administrators.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Visitor email address for reply."
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional visitor name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25,
+          "pattern": "^[+0-9()\\-\\s]{7,25}$",
+          "description": "Optional visitor phone number."
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional inquiry subject."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Visitor inquiry message body."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read"],
+          "description": "Triage status managed by the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-validated submission timestamp."
+        }
+      },
+      "required": ["email", "message", "status", "createdAt"]
+    },
+    "AdminAllowlistEntry": {
+      "title": "AdminAllowlistEntry",
+      "description": "Administrator UID allowlist entry authorizing access to the private portfolio admin dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified administrator email."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-validated creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/contact_messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "Visitor contact form submissions requiring only email and message (no password/login), with admin-only read/update/delete."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminAllowlistEntry"
+      },
+      "description": "UID allowlist documents granting administrator privileges."
+    }
+  }
+}
